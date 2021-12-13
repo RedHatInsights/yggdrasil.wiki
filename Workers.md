@@ -7,3 +7,4 @@ A collection of yggdrasil workers under development
 * [rhc-cloud-connector-worker](https://github.com/ShimShtein/rhc-cloud-connector-worker)
 * [foreman_ygg_worker](https://github.com/ezr-ondrej/foreman_ygg_worker)
 * [k4e-device-worker](https://github.com/jakub-dzon/k4e-device-worker)
+* [rhc-catalog-worker](https://github.com/RedHatInsights/rhc-catalog-worker)
