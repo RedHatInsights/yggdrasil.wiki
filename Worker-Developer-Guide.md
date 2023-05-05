@@ -62,6 +62,7 @@ If your worker is likely to be run on the system bus, you must install a policy 
  <!-- Only root can send messages to the Worker1.hello destination. -->
     <allow send_destination="com.redhat.Yggdrasil1.Worker1.hello" send_interface="com.redhat.Yggdrasil1.Worker1"/>
     <allow send_destination="com.redhat.Yggdrasil1.Worker1.hello" send_interface="org.freedesktop.DBus.Properties"/>
+    <allow send_destination="com.redhat.Yggdrasil1.Worker1.hello" send_interface="org.freedesktop.DBus.Introspectable"/>
 </policy>
 </busconfig>
 ```
@@ -73,7 +74,7 @@ A worker may optionally install a D-Bus service file to enable bus activation; w
 ```
 [D-BUS Service]
 Name=com.redhat.Yggdrasil1.Worker1.hello
-Exec=/usr/bin/hello-worker
+Exec=/usr/libexec/hello-worker
 ```
 
 Should your worker require more advanced start up functionality, it is possible to specify a value for the `SystemdService=` directive. With such a directive in the service activation file, the D-Bus broker will ask systemd to start the named service. Within that system service file, you can define any resource limitations or environment variables needed for your worker. For example:
@@ -85,7 +86,7 @@ Description=yggdrasil hello worker
 [Service]
 Type=dbus
 BusName=com.redhat.Yggdrasil1.Worker1.hello
-ExecStart=/usr/bin/hello-worker
+ExecStart=/usr/libexec/hello-worker
 ```
 
 Note: There is no `[Install]` section; this is because the service is D-Bus activatable.
