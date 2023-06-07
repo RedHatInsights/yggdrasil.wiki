@@ -9,3 +9,4 @@ A collection of yggdrasil workers under development
 * [k4e-device-worker](https://github.com/jakub-dzon/k4e-device-worker)
 * [rhc-catalog-worker](https://github.com/RedHatInsights/rhc-catalog-worker)
 * [yggdrasil-worker-desktop-notification](https://github.com/subpop/yggdrasil-worker-desktop-notification)
+* [rhc-bash-worker](https://github.com/r0x0d/rhc-bash-worker)
