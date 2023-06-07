@@ -223,7 +223,7 @@ message-specific fields should be included in the `content` object.
 | `version`       | integer          | no           | `1`                                      |
 | `sent`          | string(ISO-8601) | no           | `"2021-01-12T14:58:13+00:00"`            |
 | `directive`     | string           | no           | `"playbook"`                             |
-| `metadata`      | object           | yes          | `{}`                                     |
+| `metadata`      | object           | yes          | `{"version":"23.06"}`                    |
 | `content`       |                  | yes          | `{}`                                     |
 
 ##### Data #####
