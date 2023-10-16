@@ -150,8 +150,7 @@ A complete example of an offline `ConnectionStatus` message:
 ##### Command #####
 
 A `Command` message is initiated by the *Server*. It is published when the
-server needs to order a *Client* to perform a specific operation. No reply is
-expected.
+server needs to order a *Client* to perform a specific operation. No ack reply is expected.
 
 | **Field**   | **Type**     | **Optional** | **Example**   |
 | ----------- | ------------ | ------------ | ------------- |
@@ -166,6 +165,7 @@ expected.
 | `reconnect`  | `{"delay": 5}` |
 | `ping`       |                |
 | `disconnect` |                |
+| `cancel`     | `{"directive":"echo", "messageID":"msg-ID-to-cancel"}`|
 
 A complete example of a `Command` message:
 

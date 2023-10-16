@@ -39,6 +39,24 @@ def handle_rx(worker, addr, id, response_to, meta_data, data):
 worker.set_rx_func(handle_rx)
 ```
 
+The cancellation handler is also defined with and rx function. 
+
+--- 
+Note: At this moment it is only implemented in yggdrasil
+
+```go
+func cancelRx(w *worker.Worker, addr string, id string, cancelID string) error {
+    fmt.Printf("cancelling message with id %v", cancelID)
+}
+
+w, err := worker.NewWorker(
+    directive,
+    ...,
+    cancelEcho,
+    handleRx,
+)
+```
+
 Start the worker; this will connect to the D-Bus broker, export an object implementing the `com.redhat.Yggdrasil1.Worker1` interface and claim the name `com.redhat.Yggdrasil1.Worker1.hello`.
 
 ```python
