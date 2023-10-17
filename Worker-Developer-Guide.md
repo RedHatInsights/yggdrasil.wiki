@@ -11,7 +11,8 @@ A worker is any program that:
 
 # Programming Languages
 
-Workers can be written in any programming language, so long as the language can communicate using the D-Bus protocol. Many modern programming languages have libraries that implement the D-Bus protocol, making the decision about which programming language to use a matter of mostly personal preference. However, yggdrasil offers two libraries to support worker development: a Go package and a GObject C library. Both of these libraries handle all of the D-Bus specific "boilerplate" code, enabling the worker author to spend their time developing their application code instead. The GObject C library provides GObject Introspection files, allowing programming languages such as Python and JavaScript to use GObject Introspection to call functions in the C library.
+* [yggdrasil](https://github.com/RedHatInsights/yggdrasil)
+Workers can be written in any programming language, so long as the language can communicate using the D-Bus protocol. Many modern programming languages have libraries that implement the D-Bus protocol, making the decision about which programming language to use a matter of mostly personal preference. However, yggdrasil offers two libraries to support worker development: a Go package and a GObject C library ([`yggdrasil`](https://github.com/RedHatInsights/yggdrasil) and [libygg](https://github.com/RedHatInsights/libygg) respectively). Both of these libraries handle all of the D-Bus specific "boilerplate" code, enabling the worker author to spend their time developing their application code instead. The GObject C library provides GObject Introspection files, allowing programming languages such as Python and JavaScript to use GObject Introspection to call functions in the C library.
 
 # Writing a "Hello" Worker
 
@@ -22,7 +23,7 @@ The following section documents how to develop and run a worker in Python, assum
 * [yggdrasil](https://github.com/RedHatInsights/yggdrasil)
 * [libygg](https://github.com/RedHatInsights/libygg)
 
-## Initialize a worker
+## Initialize a worker with Python
 
 A worker object is initialized by calling the `Ygg.Worker` initializer:
 
@@ -39,24 +40,6 @@ def handle_rx(worker, addr, id, response_to, meta_data, data):
 worker.set_rx_func(handle_rx)
 ```
 
-The cancellation handler is also defined with and rx function. 
-
---- 
-Note: At this moment it is only implemented in yggdrasil
-
-```go
-func cancelRx(w *worker.Worker, addr string, id string, cancelID string) error {
-    fmt.Printf("cancelling message with id %v", cancelID)
-}
-
-w, err := worker.NewWorker(
-    directive,
-    ...,
-    cancelEcho,
-    handleRx,
-)
-```
-
 Start the worker; this will connect to the D-Bus broker, export an object implementing the `com.redhat.Yggdrasil1.Worker1` interface and claim the name `com.redhat.Yggdrasil1.Worker1.hello`.
 
 ```python
@@ -68,6 +51,60 @@ Finally, start the main run loop to begin receiving messages on the D-Bus broker
 ```python
 loop = GLib.MainLoop()
 loop.run()
+```
+
+## Initialize a worker with Go
+
+Workers implemented in Go language can use the `yggdrasil` library.
+
+Define a function that will be called each time the worker receives data from `yggd` over D-Bus and pass a handle to the worker.
+
+```
+func handleRx(
+	w *worker.Worker,
+	addr string,
+	rcvId string,
+	responseTo string,
+	metadata map[string]string,
+	data []byte,
+) error {
+	fmt.Printf("Hello %v", data)
+}
+```
+
+The cancellation handler is also defined with and rx function. 
+
+--- 
+Note: At this moment it is only implemented in yggdrasil
+
+```go
+func cancelRx(w *worker.Worker, addr string, id string, cancelID string) error {
+    fmt.Printf("cancelling message with id %v", cancelID)
+}
+```
+
+Initialize the worker with the `NewWorker` function.
+
+```go
+w, err := worker.NewWorker(
+directive,
+remoteContent,
+features,
+cancelEcho,
+handleRx,
+)
+```
+
+Finally, set a channel to receive exit syscalls, and connect the
+worker to a D-Bus session. This will export an object implementing the `com.redhat.Yggdrasil1.Worker1` interface and claim the name `com.redhat.Yggdrasil1.Worker1.hello`. It is ready to start receiving message through D-Bus worker.
+
+```go
+quit := make(chan os.Signal, 1)
+signal.Notify(quit, syscall.SIGTERM, syscall.SIGINT)
+
+if err := w.Connect(quit); err != nil {
+    log.Fatalf("error: cannot connect: %v", err)
+}
 ```
 
 ## D-Bus Security Policy
@@ -84,6 +121,8 @@ If your worker is likely to be run on the system bus, you must install a policy 
 </policy>
 </busconfig>
 ```
+
+##
 
 ## D-Bus Service Activation
 
